@@ -10,9 +10,12 @@ export default {
     if(!['/save','/info'].includes(pathname))return new Response('Not found',{status:404})
     if(request.method!=='POST'||request.headers.get('Origin')!==origin||request.headers.get('Content-Type')!=='application/json')return new Response(null,{status:403})
     const size=Number(request.headers.get('Content-Length'))
-    if(!size||size>8192)return new Response(null,{status:413})
+    if(size>8192)return new Response(null,{status:413})
     if(!env.BACKEND_URL)return Response.json({error:'Video processing is not connected yet.'},{status:503})
-    const result=await fetch(env.BACKEND_URL+pathname,{method:'POST',body:request.body,headers:{'Content-Type':'application/json'},redirect:'manual'})
+    const payload=await request.text()
+    if(payload.length>8192)return new Response(null,{status:413})
+    const result=await fetch(env.BACKEND_URL+pathname,{method:'POST',body:payload,headers:{'Content-Type':'application/json'},redirect:'manual'}).catch(()=>null)
+    if(!result||result.status>=500)return Response.json({error:'Server is waking up or busy. Please retry in a minute.'},{status:503})
     return new Response(result.body,{status:result.status,headers:result.headers})
   }
 }
