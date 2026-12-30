@@ -1,29 +1,27 @@
-import os, json, secrets, subprocess, tempfile, threading, re
+import time, json, subprocess, tempfile, threading, re
 from pathlib import Path
 from flask import Flask, request, send_file
 from app import source, extract, PAGE
 
 web = Flask(__name__)
 web.config['MAX_CONTENT_LENGTH'] = 8192
-key = os.environ['CLIP_KEY']
-assert len(key) >= 12
 busy = threading.Lock()
-page = PAGE.decode().replace('Local mode','Online').replace(
-    '</h2>', '''</h2><input id="access" type="password" autocomplete="off"
-    placeholder="Personal access code" aria-label="Personal access code"
-    >''').replace(
-    'input.oninput=scan;', '''input.oninput=scan;
-const access=$('access');
-try{access.value=localStorage.getItem('clipKey')||''}catch{}
-if(access.value)access.hidden=true;
-const badge=document.querySelector('.badge');
-badge.style.cursor='pointer';badge.title='Change access code';
-badge.onclick=()=>{access.hidden=!access.hidden;if(!access.hidden)access.focus()};
+history = {}
+page = PAGE.decode().replace('Local mode','Online').replace('Only save content','Up to 10 minutes per clip. Only save content')
 
-access.onchange=()=>{try{localStorage.setItem('clipKey',access.value.trim())}catch{}scan()};''').replace(
-    "headers:{'Content-Type'", "headers:{'X-Clip-Key':$('access').value.trim(),'Content-Type'").replace(
-    "if(!r.ok)throw", "if(r.status===403)access.hidden=false;if(!r.ok)throw").replace(
-    'Only save content','Up to 10 minutes per clip. Only save content')
+def allowed():
+    ip = request.headers.get('CF-Connecting-IP') or request.remote_addr
+    now = time.monotonic()
+    for addr in list(history):
+        if history[addr][-1] < now-60:
+            del history[addr]
+    if len(history)>=4096:
+        return False
+    recent = [t for t in history.get(ip,[]) if t>now-60]
+    if len(recent)>=10:
+        return False
+    history[ip]=recent+[now]
+    return True
 
 @web.get('/')
 def home():
@@ -36,12 +34,16 @@ def health():
 @web.post('/info')
 @web.post('/save')
 def download():
-    if not secrets.compare_digest(request.headers.get('X-Clip-Key','').encode(),key.encode()):
-        return {'error':'Enter your personal access code above the video link.'},403
     if not busy.acquire(False):
         return {'error':'Another clip is processing. Try again shortly.'},429
     try:
-        data=request.get_json()
+        if not allowed():
+            return {'error':'Please wait a minute before trying again.'},429
+        if not request.is_json:
+            return {'error':'Expected JSON'},400
+        data=request.get_json(silent=True)
+        if not isinstance(data,dict) or not isinstance(data.get('url'),str):
+            return {'error':'Paste a valid video URL.'},400
         platform,url=source(data['url'])
         with tempfile.TemporaryDirectory() as folder:
             if request.path=='/info':
