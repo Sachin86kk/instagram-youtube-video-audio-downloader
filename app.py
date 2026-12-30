@@ -34,7 +34,22 @@ def extract(url, options, cwd):
            *options,'--',url]
     result = subprocess.run(cmd, cwd=cwd, capture_output=True, timeout=600 if options[0]=='-f' else 65)
     if result.returncode:
-        raise ValueError('Source unavailable. Check the public link. Private, sign-in required or blocked videos cannot be fetched. Try updating yt-dlp.')
+        reason = result.stderr.decode(errors='replace').lower().replace("’", "'")
+        messages = [
+            (("not a bot", "confirm you're", "unusual traffic"), "The platform requires a human verification for this server. This link cannot be processed here."),
+            (("private video", "is private"), "Private posts are unsupported. Choose a public video."),
+            (("sign in", "log in", "login required", "requires authentication"), "The platform requires sign-in for this request. Only public, unrestricted links work."),
+            (("429", "rate limit", "too many requests"), "The platform is limiting requests. Please try again later."),
+            (("not available in your country", "geo restricted"), "This clip is unavailable in the server region."),
+            (("403", "forbidden"), "The platform denied this server access to the clip."),
+            (("video unavailable", "removed", "not found", "does not exist"), "Video unavailable. Check the link or try another public video."),
+            (("requested format", "no video formats"), "No compatible track found for this clip."),
+            (("timed out", "timeout"), "The source timed out. Please try again later."),
+        ]
+        for markers, message in messages:
+            if any(marker in reason for marker in markers):
+                raise ValueError(message)
+        raise ValueError('Source unavailable. Check the public link or try a different clip.')
     return result.stdout
 
 def convert(src, dest):
