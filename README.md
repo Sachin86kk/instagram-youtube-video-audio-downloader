@@ -19,3 +19,8 @@ Install Python 3.10+, current yt-dlp with its default dependencies and EJS, Deno
 - Use only where permitted by the platform and rights holder. No login cookies or private content. Public links can still be blocked. On Mac try `brew upgrade yt-dlp deno` if extraction stops working.
 - First item only. MP4 prefers up to 1080p, with a source fallback. MP3 uses 192 kbps and requires audio. Large videos need free disk space and browser memory. Keep the tab open during conversion.
 - Optional browser test with Playwright and Chromium installed: `python3 test_local.py`. It replaces the platform extractor with a generated silent test clip and uses real FFmpeg and browser downloads.
+
+## Public website
+The public interface is hosted at https://clipdrop-media.sachin76kk.workers.dev . Cloudflare Workers builds from main using wrangler.jsonc and forwards the two media routes to the configured Render HTTPS endpoint. The Docker service is deployed separately from the same repository and needs a manual redeploy after backend changes. Check /health on the backend after deploying.
+
+The hosted converter accepts one operation at a time, up to ten requests per minute per observed address, with a ten-minute clip limit and 80 MB input limit per stream. The limits are best effort and reset on restart. Free instances may take a minute to wake up. Hosting providers may log request metadata. No login or access code is used. The public instance does not run ads.
