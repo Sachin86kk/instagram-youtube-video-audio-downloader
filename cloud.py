@@ -9,14 +9,20 @@ key = os.environ['CLIP_KEY']
 assert len(key) >= 12
 busy = threading.Lock()
 page = PAGE.decode().replace('Local mode','Online').replace(
-    '<section>', '''<section><input id="access" type="password" autocomplete="off"
+    '</h2>', '''</h2><input id="access" type="password" autocomplete="off"
     placeholder="Personal access code" aria-label="Personal access code"
-    style="width:100%;padding:14px;border:1px solid #ddd;border-radius:12px;margin-bottom:12px">''').replace(
+    >''').replace(
     'input.oninput=scan;', '''input.oninput=scan;
 const access=$('access');
-access.value=localStorage.getItem('clipKey')||'';
-access.onchange=()=>{localStorage.setItem('clipKey',access.value.trim());scan()};''').replace(
+try{access.value=localStorage.getItem('clipKey')||''}catch{}
+if(access.value)access.hidden=true;
+const badge=document.querySelector('.badge');
+badge.style.cursor='pointer';badge.title='Change access code';
+badge.onclick=()=>{access.hidden=!access.hidden;if(!access.hidden)access.focus()};
+
+access.onchange=()=>{try{localStorage.setItem('clipKey',access.value.trim())}catch{}scan()};''').replace(
     "headers:{'Content-Type'", "headers:{'X-Clip-Key':$('access').value.trim(),'Content-Type'").replace(
+    "if(!r.ok)throw", "if(r.status===403)access.hidden=false;if(!r.ok)throw").replace(
     'Only save content','Up to 10 minutes per clip. Only save content')
 
 @web.get('/')
