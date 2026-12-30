@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ClipDrop • Video & Audio</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f7f1;color:#181c1b;font:16px Arial,sans-serif}header,footer,.row,button,.brand,.badge{display:flex;align-items:center}header,footer{justify-content:space-between;margin:auto;width:90%;max-width:1160px;padding:26px 0;border-bottom:1px solid #ddded6}.brand{font-size:23px;letter-spacing:-1px;font-weight:800;gap:9px}.logo{background:#171c19;color:#c4fe65;border-radius:11px;padding:8px}.badge{gap:8px;font-size:13px}.dot{background:#70ba37;width:8px;height:8px;border-radius:50%}main{max-width:740px;margin:clamp(50px,10vh,120px) auto;padding:0 16px;text-align:center}.row{gap:12px;justify-content:center}.platform{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:bold}.sep{height:16px;border-right:1px solid #ccc;margin:0 5px}h1{font-size:clamp(42px,7vw,80px);line-height:1.03;letter-spacing:-.065em;margin:24px auto}mark{background:linear-gradient(transparent 62%,#c4fc72 62%,#c4fc72 94%,transparent 94%);color:inherit}p,small,footer{color:#636960;line-height:1.55}section{background:white;padding:22px;border:1px solid #dedfd7;border-radius:24px;box-shadow:0 12px 30px #243b1d09;margin:32px auto 20px}button,input{font:inherit;color:inherit}button{justify-content:center;cursor:pointer;gap:8px;border:0;font-weight:bold;background:#ebeee7;border-radius:11px;padding:13px}button:hover{filter:brightness(.95)}button:disabled{cursor:default;opacity:.52}.field{background:#f6f7f4;border:1px solid #dddfd8;border-radius:14px;padding:10px 10px 10px 16px}.field:focus-within{outline:2px solid #8cb84e}input{flex:1;min-width:0;background:transparent;border:0;outline:0}.field button{font-size:14px;background:#e5e9df}.choices{margin:16px 0}.choices button{flex:1;border:1px solid #ddd;background:white;padding:17px 5px}.choices [aria-pressed=true]{background:#effcdc;border-color:#79a442}.choices small{font-size:11px;letter-spacing:.04em}#go{background:#1b211d;color:#c5ff72;width:100%;height:56px;border-radius:14px}#go:disabled{opacity:.78}#preview{justify-content:start;text-align:left;margin:18px 0;overflow-wrap:anywhere}#preview img{width:95px;height:65px;object-fit:cover;border-radius:9px}#status{font-size:14px;margin:14px 0 0}#status:empty,[hidden]{display:none!important}footer{border:0;border-top:1px solid #ddd;font-size:13px}details{max-width:500px;text-align:right}summary{cursor:pointer}svg{flex:none}@media(max-width:510px){section{padding:13px}.field>svg{display:none}.choices{gap:7px}.choices button{gap:5px;font-size:14px}.field{gap:4px}input{font-size:16px}.row small{font-size:10px}main{margin:52px auto}footer{gap:20px}}
+</style></head><body>
+<header><div class="brand"><svg class="logo" width="38" height="38" viewBox="0 0 24 24"><path d="M12 2v13m-6-6 6 6 6-6M3 16v5h18v-5" fill="none" stroke="currentColor" stroke-width="2.7"/></svg>ClipDrop</div><div class="badge"><i class="dot"></i>Local mode</div></header>
+<main><div class="row"><span class="platform"><svg width="26" height="19"><rect width="26" height="19" rx="6" fill="red"/><path d="M10 5v9l8-4.5Z" fill="white"/></svg>YouTube</span><i class="sep"></i><span class="platform"><svg width="22" height="22"><linearGradient id="ig" x2=".7" y2="1"><stop stop-color="#7e39f5"/><stop offset=".55" stop-color="#fa1666"/><stop offset="1" stop-color="#ffaa22"/></linearGradient><rect width="22" height="22" rx="6" fill="url(#ig)"/><g stroke="white" fill="none" stroke-width="1.7"><rect x="4" y="4" width="14" height="14" rx="4"/><circle cx="11" cy="11" r="3.4"/><circle cx="15.5" cy="6.7" r=".35"/></g></svg>Instagram</span></div>
+<h1>Paste a link.<br>Save the <mark>moment.</mark></h1>
+<p>Download a video or keep just the audio.</p>
+<section><div class="row field"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 15l6-6m-5-2 4-4a5 5 0 017 7l-4 4m-3 3-4 4a5 5 0 01-7-7l4-4"/></svg><input id="link" type="url" placeholder="Paste a video link here" aria-label="Video link"><button id="paste">Paste</button></div>
+<div class="row" id="preview" hidden><img id="thumb" alt="" referrerpolicy="no-referrer"><div><b id="name"></b><br><small id="meta"></small></div></div>
+<div class="row choices"><button data-type="mp4" aria-pressed="true"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="1" y="4" width="12" height="12" rx="3"/><path d="M13 8l6-3v10l-6-3Z"/></svg>Video <small>MP4</small></button><button data-type="mp3" aria-pressed="false"><svg width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 8v4m4-8v12m4-15v18m4-14v10m4-7v4"/></svg>Audio <small>MP3</small></button></div>
+<button id="go" disabled>↓ Download MP4</button><p id="status" role="status"></p></section>
+<small>Only save content you own or have permission to download.</small></main>
+<footer><span>ClipDrop • Personal edition</span><details><summary>Supported links</summary>YouTube videos, Shorts, Instagram Reels and video posts. Only the first item is processed. Private videos and live streams are unsupported.</details></footer>
+<script>
+const $=id=>document.getElementById(id),input=$('link'),go=$('go'),paste=$('paste'),choices=document.querySelectorAll('[data-type]');
+let format='mp4',info,timer,version=0;
+function statusText(value){$('status').textContent=value}
+async function request(path,body){
+ const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok)throw Error((await r.json()).error||'Please retry.');
+ return r
+}
+function scan(){
+ const token=++version,url=input.value.trim();clearTimeout(timer);info=null;go.disabled=true;$('preview').hidden=true;paste.textContent=url?'Clear':'Paste';statusText('');
+ if(!url)return;
+ timer=setTimeout(async()=>{
+ statusText('Checking your link…');
+ try{
+ const data=await (await request('info',{url})).json();if(version!==token)return;
+ info=data;$('name').textContent=data.title;
+ $('meta').textContent=[data.platform,data.creator,data.duration?Math.round(data.duration)+' sec':''].filter(Boolean).join(' • ');
+ const img=$('thumb');img.hidden=true;img.onload=()=>img.hidden=false;img.onerror=()=>img.hidden=true;
+ if(data.image?.startsWith('https://'))img.src=data.image;
+ $('preview').hidden=false;go.disabled=false;statusText('')
+ }catch(e){if(version===token)statusText(e.message)}
+ },450)
+}
+input.oninput=scan;
+paste.onclick=async()=>{try{input.value=input.value.trim()?'':await navigator.clipboard.readText();scan()}catch{statusText('Use Cmd + V or Ctrl + V to paste.')}input.focus()};
+choices.forEach(b=>b.onclick=()=>{format=b.dataset.type;choices.forEach(c=>c.setAttribute('aria-pressed',c===b));go.textContent='↓ Download '+format.toUpperCase()});
+go.onclick=async()=>{
+ const controls=[input,go,paste,...choices];controls.forEach(c=>c.disabled=true);statusText('Preparing your '+format.toUpperCase()+'… Keep this tab open.');
+ try{
+ const r=await request('save',{url:input.value.trim(),title:info.title,format});
+ const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download=decodeURIComponent(r.headers.get('Content-Disposition').split("''")[1]);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);statusText('Download started. Check your browser downloads.')
+ }catch(e){statusText(e.message)}finally{controls.forEach(c=>c.disabled=false)}
+};
+</script></body></html>
